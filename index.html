@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Soccer Skills">
+    <title>⚽ Soccer Skills Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f766e 0%, #14532d 50%, #422006 100%);
+            font-family: 'Fredoka', 'Comic Sans MS', cursive;
+            position: relative;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, white, transparent);
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .bg-circle-1 {
+            top: 10%;
+            left: 5%;
+            width: 200px;
+            height: 200px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .bg-circle-2 {
+            bottom: 15%;
+            right: 10%;
+            width: 150px;
+            height: 150px;
+            animation: float 8s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-30px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: 700;
+            color: #fef3c7;
+            text-shadow: 3px 3px 0 #78350f, 6px 6px 0 rgba(0,0,0,0.2);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            color: #fde68a;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-badge {
+            padding: 12px 20px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .stat-badge:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-streak {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            color: #78350f;
+        }
+
+        .stat-sessions {
+            background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .stat-drills {
+            background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+            color: #064e3b;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            color: #0f766e;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .level-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 16px;
+            font-family: 'Fredoka', 'Comic Sans MS', cursive;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .level-btn {
+            padding: 20px;
+            font-size: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .level-btn.selected {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+            color: white;
+        }
+
+        .level-btn:not(.selected) {
+            background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+            color: #0f766e;
+        }
+
+        .start-btn {
+            width: 100%;
+            margin-top: 24px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 20px;
+            font-size: 24px;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .motivation-card {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        .motivation-title {
+            color: #78350f;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .motivation-text {
+            color: #92400e;
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 12px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+        }
+
+        .drill-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .drill-number {
+            color: #0f766e;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .level-badge {
+            background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .drill-title {
+            color: #0f766e;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .drill-description {
+            color: #374151;
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tip-label {
+            color: #78350f;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .tip-text {
+            color: #92400e;
+            font-size: 16px;
+        }
+
+        .timer-display {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .timer-text {
+            font-size: 72px;
+            font-weight: 700;
+            color: #0f766e;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .timer-text.warning {
+            color: #dc2626;
+            animation: pulse 1s infinite;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 16px 32px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .start-control {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .pause-control {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+
+        .reset-control {
+            background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(148, 163, 184, 0.4);
+        }
+
+        .feedback-section {
+            border-top: 2px solid #e5e7eb;
+            padding-top: 24px;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        .feedback-title {
+            color: #0f766e;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .feedback-btn {
+            padding: 16px 24px;
+            font-size: 18px;
+        }
+
+        .feedback-hard {
+            background: linear-gradient(135deg, #fecaca 0%, #f87171 100%);
+            color: #7f1d1d;
+            box-shadow: 0 4px 12px rgba(248, 113, 113, 0.3);
+        }
+
+        .feedback-good {
+            background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%);
+            color: #78350f;
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.3);
+        }
+
+        .feedback-easy {
+            background: linear-gradient(135deg, #bbf7d0 0%, #34d399 100%);
+            color: #064e3b;
+            box-shadow: 0 4px 12px rgba(52, 211, 153, 0.3);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .title {
+                font-size: 36px;
+            }
+            .timer-text {
+                font-size: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="title">⚽ Soccer Skills Lab</div>
+            <div class="subtitle">15 Minutes to Greatness</div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-badge stat-streak">
+                <span>🔥</span>
+                <span id="streak-stat">0 Day Streak</span>
+            </div>
+            <div class="stat-badge stat-sessions">
+                <span>🏆</span>
+                <span id="sessions-stat">0 Sessions</span>
+            </div>
+            <div class="stat-badge stat-drills">
+                <span>⭐</span>
+                <span id="drills-stat">0 Drills</span>
+            </div>
+        </div>
+
+        <!-- Setup Screen -->
+        <div id="setup-screen">
+            <!-- Level Selection -->
+            <div class="card">
+                <h2 class="card-title">Choose Your Challenge</h2>
+                <div class="level-buttons">
+                    <button class="btn level-btn selected" data-level="beginner">
+                        <span>🎯 Beginner</span>
+                        <span id="beginner-progress" style="font-size: 14px; opacity: 0.8;">0 completed</span>
+                    </button>
+                    <button class="btn level-btn" data-level="intermediate">
+                        <span>🎯 Intermediate</span>
+                        <span id="intermediate-progress" style="font-size: 14px; opacity: 0.8;">0 completed</span>
+                    </button>
+                    <button class="btn level-btn" data-level="advanced">
+                        <span>🎯 Advanced</span>
+                        <span id="advanced-progress" style="font-size: 14px; opacity: 0.8;">0 completed</span>
+                    </button>
+                </div>
+                <button class="btn start-btn" id="start-session-btn">
+                    <span>▶</span>
+                    Start Today's Training
+                </button>
+            </div>
+
+            <!-- Motivation -->
+            <div class="motivation-card">
+                <div class="motivation-title">💪 Daily Dedication = Big Results</div>
+                <div class="motivation-text">Just 15 minutes a day will transform your skills!</div>
+            </div>
+        </div>
+
+        <!-- Drill Screen -->
+        <div id="drill-screen" class="hidden">
+            <!-- Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+
+            <!-- Drill Card -->
+            <div class="card">
+                <div class="drill-header">
+                    <div class="drill-number" id="drill-number">Drill 1 of 3</div>
+                    <div class="level-badge" id="current-level-badge">BEGINNER</div>
+                </div>
+
+                <h2 class="drill-title" id="drill-name">Loading...</h2>
+                <p class="drill-description" id="drill-description">Loading...</p>
+
+                <div class="tip-box">
+                    <div class="tip-label">💡 Pro Tip:</div>
+                    <div class="tip-text" id="drill-tip">Loading...</div>
+                </div>
+
+                <!-- Timer -->
+                <div class="timer-display">
+                    <div class="timer-text" id="timer">0:00</div>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls">
+                    <button class="btn control-btn start-control" id="start-btn">
+                        <span>▶</span>
+                        Start
+                    </button>
+                    <button class="btn control-btn pause-control hidden" id="pause-btn">
+                        <span>⏸</span>
+                        Pause
+                    </button>
+                    <button class="btn control-btn reset-control" id="reset-btn">
+                        <span>↻</span>
+                        Reset
+                    </button>
+                </div>
+
+                <!-- Feedback Section -->
+                <div class="feedback-section hidden" id="feedback-section">
+                    <div class="feedback-title">How did it go?</div>
+                    <div class="feedback-buttons">
+                        <button class="btn feedback-btn feedback-hard" data-rating="hard">
+                            😅 Tough
+                        </button>
+                        <button class="btn feedback-btn feedback-good" data-rating="good">
+                            👍 Good
+                        </button>
+                        <button class="btn feedback-btn feedback-easy" data-rating="easy">
+                            🌟 Nailed It!
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Drill Library
+        const DRILL_LIBRARY = {
+            beginner: [
+                {
+                    id: 'b1',
+                    name: 'Wall Passes',
+                    description: 'Pass the ball against the wall and control it back. Focus on accuracy.',
+                    duration: 60,
+                    tips: 'Use both feet equally. Aim for the same spot on the wall.'
+                },
+                {
+                    id: 'b2',
+                    name: 'Toe Taps',
+                    description: 'Tap the top of the ball with alternating feet as fast as you can.',
+                    duration: 45,
+                    tips: 'Stay on your toes. Keep the ball still.'
+                },
+                {
+                    id: 'b3',
+                    name: 'Foundation Touches',
+                    description: 'Gentle touches with the inside of your foot, moving the ball side to side.',
+                    duration: 60,
+                    tips: 'Small touches. Stay balanced.'
+                },
+                {
+                    id: 'b4',
+                    name: 'Cone Weave',
+                    description: 'Set up 3 cones in a line. Dribble through them using small touches.',
+                    duration: 90,
+                    tips: 'Look up between touches. Use both feet.'
+                },
+                {
+                    id: 'b5',
+                    name: 'Wall Trap',
+                    description: 'Toss ball against wall, let it bounce once, then trap it with your foot.',
+                    duration: 60,
+                    tips: 'Cushion the ball. Use your laces or sole.'
+                }
+            ],
+            intermediate: [
+                {
+                    id: 'i1',
+                    name: 'L-Drill',
+                    description: 'Make an L-shape with 2 cones. Dribble to first cone, turn 90°, sprint to second.',
+                    duration: 90,
+                    tips: 'Sharp turns. Accelerate out of the turn.'
+                },
+                {
+                    id: 'i2',
+                    name: 'One-Touch Wall Returns',
+                    description: 'Pass to wall and return with ONE touch. Alternate feet.',
+                    duration: 75,
+                    tips: 'Quick decisions. Accurate returns.'
+                },
+                {
+                    id: 'i3',
+                    name: 'Scissors & Cuts',
+                    description: 'Dribble forward, perform scissors move, cut the ball back. Repeat.',
+                    duration: 90,
+                    tips: 'Sell the fake. Explosive cut.'
+                },
+                {
+                    id: 'i4',
+                    name: 'Wall Volleys',
+                    description: 'Toss ball to wall, volley it back before it bounces. Control and repeat.',
+                    duration: 75,
+                    tips: 'Lock your ankle. Follow through.'
+                },
+                {
+                    id: 'i5',
+                    name: 'Square Touches',
+                    description: 'Use 4 cones to make a square. Touch ball with different surfaces around the square.',
+                    duration: 90,
+                    tips: 'Inside, outside, sole, laces. Stay low.'
+                },
+                {
+                    id: 'i6',
+                    name: 'Pull-Push',
+                    description: 'Pull ball back with sole, push forward with laces. Alternate feet.',
+                    duration: 60,
+                    tips: 'Rhythm and balance. Control your tempo.'
+                }
+            ],
+            advanced: [
+                {
+                    id: 'a1',
+                    name: 'Wall Combo Play',
+                    description: 'Pass to wall, control, perform a move, pass again. Create your own patterns.',
+                    duration: 120,
+                    tips: 'Be creative. Challenge yourself.'
+                },
+                {
+                    id: 'a2',
+                    name: 'Speed Ladder Feet',
+                    description: 'Imagine a ladder. Quick feet through each square. In-in-out-out pattern.',
+                    duration: 90,
+                    tips: 'High knees. Explosive movements.'
+                },
+                {
+                    id: 'a3',
+                    name: 'Cone Circuit',
+                    description: 'Set up 4 cones in diamond. Different move at each cone. Time yourself.',
+                    duration: 120,
+                    tips: 'Perfect each move. Increase speed gradually.'
+                },
+                {
+                    id: 'a4',
+                    name: 'Juggling Goals',
+                    description: 'Juggle the ball. Try to beat your personal record. Use all parts of feet.',
+                    duration: 90,
+                    tips: 'Relax. Watch the ball. Gentle touches.'
+                },
+                {
+                    id: 'a5',
+                    name: 'Wall Passing Speed',
+                    description: 'How many accurate wall passes can you do in 30 seconds? Track your record.',
+                    duration: 90,
+                    tips: 'Accuracy over speed at first.'
+                },
+                {
+                    id: 'a6',
+                    name: 'Freestyle Flow',
+                    description: 'Combine moves, turns, and touches in a continuous flow. Make it your own.',
+                    duration: 120,
+                    tips: 'Be smooth. Express yourself.'
+                }
+            ]
+        };
+
+        // App State
+        let currentLevel = 'beginner';
+        let sessionDrills = [];
+        let currentDrillIndex = 0;
+        let timeRemaining = 0;
+        let isRunning = false;
+        let timerInterval = null;
+        let stats = loadStats();
+
+        // Load stats from localStorage
+        function loadStats() {
+            const saved = localStorage.getItem('soccerStats');
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            return {
+                totalSessions: 0,
+                totalDrills: 0,
+                currentStreak: 0,
+                lastSessionDate: null,
+                levelProgress: { beginner: 0, intermediate: 0, advanced: 0 }
+            };
+        }
+
+        // Save stats to localStorage
+        function saveStats() {
+            localStorage.setItem('soccerStats', JSON.stringify(stats));
+        }
+
+        // Update stats display
+        function updateStatsDisplay() {
+            document.getElementById('streak-stat').textContent = `${stats.currentStreak} Day Streak`;
+            document.getElementById('sessions-stat').textContent = `${stats.totalSessions} Sessions`;
+            document.getElementById('drills-stat').textContent = `${stats.totalDrills} Drills`;
+            document.getElementById('beginner-progress').textContent = `${stats.levelProgress.beginner} completed`;
+            document.getElementById('intermediate-progress').textContent = `${stats.levelProgress.intermediate} completed`;
+            document.getElementById('advanced-progress').textContent = `${stats.levelProgress.advanced} completed`;
+        }
+
+        // Generate session
+        function generateSession(level) {
+            const drills = DRILL_LIBRARY[level];
+            const shuffled = [...drills].sort(() => Math.random() - 0.5);
+            const count = level === 'beginner' ? 3 : 4;
+            sessionDrills = shuffled.slice(0, count);
+            currentDrillIndex = 0;
+            loadDrill();
+            
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('drill-screen').classList.remove('hidden');
+        }
+
+        // Load current drill
+        function loadDrill() {
+            const drill = sessionDrills[currentDrillIndex];
+            timeRemaining = drill.duration;
+            isRunning = false;
+            
+            document.getElementById('drill-number').textContent = 
+                `Drill ${currentDrillIndex + 1} of ${sessionDrills.length}`;
+            document.getElementById('current-level-badge').textContent = currentLevel.toUpperCase();
+            document.getElementById('drill-name').textContent = drill.name;
+            document.getElementById('drill-description').textContent = drill.description;
+            document.getElementById('drill-tip').textContent = drill.tips;
+            
+            updateTimerDisplay();
+            updateProgressBar();
+            
+            document.getElementById('start-btn').classList.remove('hidden');
+            document.getElementById('pause-btn').classList.add('hidden');
+            document.getElementById('feedback-section').classList.add('hidden');
+        }
+
+        // Update timer display
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeRemaining / 60);
+            const secs = timeRemaining % 60;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+            
+            if (timeRemaining <= 10) {
+                timerEl.classList.add('warning');
+            } else {
+                timerEl.classList.remove('warning');
+            }
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progress = (currentDrillIndex / sessionDrills.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+        }
+
+        // Start timer
+        function startTimer() {
+            isRunning = true;
+            document.getElementById('start-btn').classList.add('hidden');
+            document.getElementById('pause-btn').classList.remove('hidden');
+            
+            timerInterval = setInterval(() => {
+                if (timeRemaining > 0) {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                } else {
+                    pauseTimer();
+                    document.getElementById('feedback-section').classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        // Pause timer
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('start-btn').classList.remove('hidden');
+            document.getElementById('pause-btn').classList.add('hidden');
+        }
+
+        // Reset timer
+        function resetTimer() {
+            pauseTimer();
+            timeRemaining = sessionDrills[currentDrillIndex].duration;
+            updateTimerDisplay();
+            document.getElementById('feedback-section').classList.add('hidden');
+        }
+
+        // Submit feedback and move to next drill
+        function submitFeedback(rating) {
+            // Move to next drill or complete session
+            if (currentDrillIndex < sessionDrills.length - 1) {
+                currentDrillIndex++;
+                loadDrill();
+            } else {
+                completeSession();
+            }
+        }
+
+        // Complete session
+        function completeSession() {
+            const today = new Date().toDateString();
+            const lastDate = stats.lastSessionDate;
+            
+            // Calculate streak
+            let isConsecutive = false;
+            if (lastDate) {
+                const lastTime = new Date(lastDate).getTime();
+                const todayTime = new Date(today).getTime();
+                const daysDiff = (todayTime - lastTime) / (1000 * 60 * 60 * 24);
+                isConsecutive = daysDiff === 1;
+            }
+
+            stats.totalSessions++;
+            stats.totalDrills += sessionDrills.length;
+            stats.currentStreak = isConsecutive ? stats.currentStreak + 1 : 1;
+            stats.lastSessionDate = today;
+            stats.levelProgress[currentLevel]++;
+            
+            saveStats();
+            updateStatsDisplay();
+            
+            // Return to setup screen
+            document.getElementById('drill-screen').classList.add('hidden');
+            document.getElementById('setup-screen').classList.remove('hidden');
+            
+            // Show completion message
+            alert(`🎉 Great job! Session complete!\n\nYou completed ${sessionDrills.length} drills today!\nCurrent streak: ${stats.currentStreak} days`);
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.level-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                currentLevel = btn.dataset.level;
+            });
+        });
+
+        document.getElementById('start-session-btn').addEventListener('click', () => {
+            generateSession(currentLevel);
+        });
+
+        document.getElementById('start-btn').addEventListener('click', startTimer);
+        document.getElementById('pause-btn').addEventListener('click', pauseTimer);
+        document.getElementById('reset-btn').addEventListener('click', resetTimer);
+
+        document.querySelectorAll('.feedback-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                submitFeedback(btn.dataset.rating);
+            });
+        });
+
+        // Initialize
+        updateStatsDisplay();
+    </script>
+</body>
+</html>
